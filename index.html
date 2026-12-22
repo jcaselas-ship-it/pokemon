@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Quién es ese Pokémon?</title>
+<meta name="theme-color" content="#e3350d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--f:#2a75bb;--c:#fff;--t:#003a70;--a:#003a70;--s:#ffcb05;--r:#e3350d;--p:#dedede}
+body.osc{--f:#0b1f3f;--c:#17355f;--t:#fff;--a:#ffcb05;--r:#9e2509;--p:#6b7a90}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--f);min-height:100vh;color:#fff;font:18px Fredoka,system-ui,sans-serif;text-align:center;padding:12px}
+main{max-width:540px;margin:auto;background:var(--r);border:5px solid #003a70;border-radius:28px 28px 20px 20px;padding:12px 12px 16px;box-shadow:0 8px 0 #001f3d}
+.cab{display:flex;align-items:center;gap:8px;padding-bottom:10px;margin-bottom:10px;border-bottom:4px solid #003a70}
+.lente{width:52px;height:52px;flex:none;border-radius:50%;border:5px solid #fff;box-shadow:0 0 0 3px #003a70;background:radial-gradient(circle at 35% 35%,#d6f0ff 8%,#3aa0ff 30%,#1557b0 75%)}
+.led{width:14px;height:14px;flex:none;align-self:flex-start;border-radius:50%;border:2px solid #003a70}
+h1{flex:1;margin:0;font-size:1.5rem;color:var(--s);text-shadow:2px 2px 0 #003a70,-2px 2px 0 #003a70,2px -2px 0 #003a70,-2px -2px 0 #003a70}
+h2{font-size:1.3rem;margin:8px 0}
+button{font:inherit;color:var(--t);background:var(--c);border:3px solid var(--a);border-radius:12px;padding:12px;cursor:pointer;box-shadow:0 4px 0 #001f3d}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #001f3d}
+button:disabled{cursor:default}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+nav button{padding:7px 3px;font-size:.85rem;background:#003a70;color:#fff;border-color:#001f3d}
+nav .act{background:var(--s);color:#003a70}
+#niv{display:flex;gap:6px;margin-bottom:8px}
+#niv button{flex:1;padding:6px;font-size:.95rem}
+#niv .act{background:#1f9d55;color:#fff;border-color:#0d5c30}
+#niv button:disabled{background:#8a8a8a;color:#eee;border-color:#555}
+#req{font-size:.85rem;margin:0 0 6px}
+#req:empty{display:none}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.bar button{padding:6px 9px;font-size:.85rem;background:var(--s);color:#003a70}
+.pantalla{background:var(--p);color:#003a70;border:4px solid #003a70;border-radius:14px 14px 14px 40px;padding:10px;margin:10px 0}
+#zona{border:4px solid #003a70;border-radius:10px;height:260px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#fff 45%,#ffcb05 46% 62%,#9fd3ff 63%)}
+#img{width:240px;height:240px;object-fit:contain;filter:brightness(0)}
+#img.ver{filter:none;transition:filter .4s}
+.grande{display:block;width:180px;height:180px;margin:auto;object-fit:contain}
+#ops,.rej2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+#ops form{grid-column:1/-1;display:flex;gap:6px}
+input{font:inherit;padding:10px;border:3px solid #003a70;border-radius:12px;color:#003a70}
+#ops input{flex:1;min-width:0}
+#busca{width:100%}
+.bien{background:#1f9d55!important;border-color:#1f9d55!important;color:#fff!important;animation:pop .35s}
+.mal{background:#8f1d10!important;border-color:#8f1d10!important;color:#fff!important}
+#info,.msg{min-height:56px;line-height:1.7}
+.tipo{display:inline-block;padding:1px 9px;margin:1px;border-radius:9px;color:#fff;font-size:.85rem;text-shadow:0 1px 1px #0009;border:2px solid #0003}
+#tops .tipo{font-size:1rem}
+.chips{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:8px 0}
+.chip{padding:4px 10px;border-radius:9px;font-size:.88rem;color:#fff;box-shadow:none;border:2px solid #0003;text-shadow:0 1px 1px #0009}
+.chip.sel{border-color:#fff;outline:3px solid #003a70}
+.full{flex-basis:100%}
+.rej{display:grid;gap:8px;margin:10px 0}
+.dos{grid-template-columns:1fr 1fr}
+.tres{grid-template-columns:repeat(3,1fr)}
+.cartas button{padding:6px;border-color:var(--s);position:relative}
+.cartas img{width:100%;aspect-ratio:1;object-fit:contain}
+.dato{font-weight:600;min-height:1.3em}
+.num{position:absolute;top:4px;left:4px;width:32px;height:32px;border-radius:50%;background:#e3350d;color:#fff;font-weight:600;line-height:28px;border:2px solid #fff}
+.num:empty{display:none}
+#cops button{margin:4px;padding:10px 28px}
+#mesa{grid-template-columns:repeat(var(--col,3),1fr)}
+#mesa button{height:100px;padding:4px;font-size:1.8rem;background:#003a70;color:var(--s);border-color:var(--s);overflow-wrap:anywhere}
+#mesa button.abierta{background:#fff;color:#003a70;font-size:1rem;animation:gira .25s}
+#mesa button.ok{border:4px solid #1f9d55}
+#mesa img{width:84px;height:84px;object-fit:contain}
+.lista{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.lista p{grid-column:1/-1}
+.lista button{padding:4px;font-size:.85rem}
+.lista img{width:56px;height:56px}
+.sombra{filter:brightness(0);opacity:.55}
+.card{background:#fff;color:#003a70;border:4px solid #003a70;border-radius:14px;padding:10px;margin:10px 0;text-align:left;font-size:.95rem}
+body.osc .card{background:#17355f;color:#fff}
+.card h2,.card h3,.cen{text-align:center}
+.card h3{font-size:1.05rem;margin:14px 0 6px}
+.card button{padding:4px 8px;font-size:.9rem;box-shadow:none;margin:2px}
+.st{display:grid;grid-template-columns:5.5em 2.2em 1fr;align-items:center;gap:6px}
+.st i{display:block;height:10px;border-radius:5px}
+.card table{width:100%;border-collapse:collapse;font-size:.85rem}
+.card td,.card th{padding:4px 2px;border-bottom:1px solid #8884;text-align:center}
+.card td:first-child{text-align:left}
+.card th img{display:block;width:48px;height:48px;margin:auto}
+.top{background:#1f9d55;color:#fff}
+.low{color:#c93535;font-weight:600}
+body.osc .low{color:#ff8a7a}
+.mx2{background:#1f9d55;color:#fff}.mxh{background:#f3b0a8;color:#003a70}.mx0{background:#777;color:#fff}
+.nota{font-size:.85rem;opacity:.9}
+.fallo{animation:tiembla .3s}
+section:not([hidden]),.anim{animation:aparece .3s ease}
+@keyframes aparece{from{opacity:0;transform:translateY(8px)}}
+@keyframes gira{from{transform:rotateY(90deg)}}
+@keyframes pop{50%{transform:scale(1.06)}}
+@keyframes tiembla{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="cab"><span class="lente"></span><span class="led" style="background:#ff4d4d"></span><span class="led" style="background:#ffcb05"></span><span class="led" style="background:#3ddc6b"></span><h1>Juegos Pokémon</h1></div>
+<nav><button data-j="quien" class="act">¿Quién es?</button><button data-j="duelo">Peso y altura</button><button data-j="memory">Memory</button><button data-j="combate">Combate</button><button data-j="tipo">¿Qué tipo?</button><button data-j="ordena">Ordena</button><button data-j="dex">Pokédex</button></nav>
+<div id="niv"></div>
+<p id="req"></p>
+<div class="bar"><span id="marc"></span><span><button id="bj">1 jugador</button> <button id="bs">Sonido: sí</button> <button id="bm">Modo oscuro</button> <button id="bo">Sin internet</button></span></div>
+<section id="quien"><div class="pantalla"><div id="zona"><img id="img" alt="Silueta misteriosa"><span id="carga"></span></div></div>
+<button id="bp">Pedir pista</button>
+<div id="ops"></div>
+<p id="info" aria-live="polite"></p>
+<button id="bn"></button></section>
+<section id="duelo" hidden><h2 id="preg"></h2><div id="cartas" class="rej cartas dos"></div><p id="res" class="msg" aria-live="polite"></p><button id="otro">Siguiente</button></section>
+<section id="memory" hidden><p id="mest" aria-live="polite"></p><div id="mesa" class="rej"></div><button id="mnuevo">Nueva partida</button></section>
+<section id="combate" hidden><h2>¿Quién tiene ventaja de tipo?</h2><div id="luch" class="rej cartas dos"></div><div id="cops"></div><p id="cres" class="msg" aria-live="polite"></p><button id="csig">Siguiente</button></section>
+<section id="tipo" hidden><p id="tmarc"></p><div class="pantalla"><img id="timg" class="grande" alt=""><h2 id="tnom"></h2></div><div id="tops"></div><p id="tres" class="msg" aria-live="polite"></p><button id="tsig">Siguiente</button></section>
+<section id="ordena" hidden><h2 id="opreg"></h2><p class="nota">Toca otra vez la última carta para deshacer.</p><div id="ocartas" class="rej cartas"></div><p id="ores" class="msg" aria-live="polite"></p><button id="osig">Siguiente</button></section>
+<section id="dex" hidden><p id="capt"></p><input id="busca" type="search" autocomplete="off" placeholder="Busca por nombre o número" aria-label="Buscar Pokémon"><div id="ftipos" class="chips"></div><div id="resul" class="lista"></div><div id="ficha" class="card" hidden></div><div id="comp" class="card"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), TOTAL=10, DATOS='bulbasaur,grass/poison,7,69,45.49.49.65.65.45,|ivysaur,grass/poison,10,130,60.62.63.80.80.60,1|venusaur,grass/poison,20,1000,80.82.83.100.100.80,2|charmander,fire,6,85,39.52.43.60.50.65,|charmeleon,fire,11,190,58.64.58.80.65.80,4|charizard,fire/flying,17,905,78.84.78.109.85.100,5|squirtle,water,5,90,44.48.65.50.64.43,|wartortle,water,10,225,59.63.80.65.80.58,7|blastoise,water,16,855,79.83.100.85.105.78,8|caterpie,bug,3,29,45.30.35.20.20.45,|metapod,bug,7,99,50.20.55.25.25.30,10|butterfree,bug/flying,11,320,60.45.50.90.80.70,11|weedle,bug/poison,3,32,40.35.30.20.20.50,|kakuna,bug/poison,6,100,45.25.50.25.25.35,13|beedrill,bug/poison,10,295,65.90.40.45.80.75,14|pidgey,normal/flying,3,18,40.45.40.35.35.56,|pidgeotto,normal/flying,11,300,63.60.55.50.50.71,16|pidgeot,normal/flying,15,395,83.80.75.70.70.101,17|rattata,normal,3,35,30.56.35.25.35.72,|raticate,normal,7,185,55.81.60.50.70.97,19|spearow,normal/flying,3,20,40.60.30.31.31.70,|fearow,normal/flying,12,380,65.90.65.61.61.100,21|ekans,poison,20,69,35.60.44.40.54.55,|arbok,poison,35,650,60.95.69.65.79.80,23|pikachu,electric,4,60,35.55.40.50.50.90,|raichu,electric,8,300,60.90.55.90.80.110,25|sandshrew,ground,6,120,50.75.85.20.30.40,|sandslash,ground,10,295,75.100.110.45.55.65,27|nidoran-f,poison,4,70,55.47.52.40.40.41,|nidorina,poison,8,200,70.62.67.55.55.56,29|nidoqueen,poison/ground,13,600,90.92.87.75.85.76,30|nidoran-m,poison,5,90,46.57.40.40.40.50,|nidorino,poison,9,195,61.72.57.55.55.65,32|nidoking,poison/ground,14,620,81.102.77.85.75.85,33|clefairy,fairy,6,75,70.45.48.60.65.35,|clefable,fairy,13,400,95.70.73.95.90.60,35|vulpix,fire,6,99,38.41.40.50.65.65,|ninetales,fire,11,199,73.76.75.81.100.100,37|jigglypuff,normal/fairy,5,55,115.45.20.45.25.20,|wigglytuff,normal/fairy,10,120,140.70.45.85.50.45,39|zubat,poison/flying,8,75,40.45.35.30.40.55,|golbat,poison/flying,16,550,75.80.70.65.75.90,41|oddish,grass/poison,5,54,45.50.55.75.65.30,|gloom,grass/poison,8,86,60.65.70.85.75.40,43|vileplume,grass/poison,12,186,75.80.85.110.90.50,44|paras,bug/grass,3,54,35.70.55.45.55.25,|parasect,bug/grass,10,295,60.95.80.60.80.30,46|venonat,bug/poison,10,300,60.55.50.40.55.45,|venomoth,bug/poison,15,125,70.65.60.90.75.90,48|diglett,ground,2,8,10.55.25.35.45.95,|dugtrio,ground,7,333,35.100.50.50.70.120,50|meowth,normal,4,42,40.45.35.40.40.90,|persian,normal,10,320,65.70.60.65.65.115,52|psyduck,water,8,196,50.52.48.65.50.55,|golduck,water,17,766,80.82.78.95.80.85,54|mankey,fighting,5,280,40.80.35.35.45.70,|primeape,fighting,10,320,65.105.60.60.70.95,56|growlithe,fire,7,190,55.70.45.70.50.60,|arcanine,fire,19,1550,90.110.80.100.80.95,58|poliwag,water,6,124,40.50.40.40.40.90,|poliwhirl,water,10,200,65.65.65.50.50.90,60|poliwrath,water/fighting,13,540,90.95.95.70.90.70,61|abra,psychic,9,195,25.20.15.105.55.90,|kadabra,psychic,13,565,40.35.30.120.70.105,63|alakazam,psychic,15,480,55.50.45.135.95.120,64|machop,fighting,8,195,70.80.50.35.35.35,|machoke,fighting,15,705,80.100.70.50.60.45,66|machamp,fighting,16,1300,90.130.80.65.85.55,67|bellsprout,grass/poison,7,40,50.75.35.70.30.40,|weepinbell,grass/poison,10,64,65.90.50.85.45.55,69|victreebel,grass/poison,17,155,80.105.65.100.70.70,70|tentacool,water/poison,9,455,40.40.35.50.100.70,|tentacruel,water/poison,16,550,80.70.65.80.120.100,72|geodude,rock/ground,4,200,40.80.100.30.30.20,|graveler,rock/ground,10,1050,55.95.115.45.45.35,74|golem,rock/ground,14,3000,80.120.130.55.65.45,75|ponyta,fire,10,300,50.85.55.65.65.90,|rapidash,fire,17,950,65.100.70.80.80.105,77|slowpoke,water/psychic,12,360,90.65.65.40.40.15,|slowbro,water/psychic,16,785,95.75.110.100.80.30,79|magnemite,electric/steel,3,60,25.35.70.95.55.45,|magneton,electric/steel,10,600,50.60.95.120.70.70,81|farfetchd,normal/flying,8,150,52.90.55.58.62.60,|doduo,normal/flying,14,392,35.85.45.35.35.75,|dodrio,normal/flying,18,852,60.110.70.60.60.110,84|seel,water,11,900,65.45.55.45.70.45,|dewgong,water/ice,17,1200,90.70.80.70.95.70,86|grimer,poison,9,300,80.80.50.40.50.25,|muk,poison,12,300,105.105.75.65.100.50,88|shellder,water,3,40,30.65.100.45.25.40,|cloyster,water/ice,15,1325,50.95.180.85.45.70,90|gastly,ghost/poison,13,1,30.35.30.100.35.80,|haunter,ghost/poison,16,1,45.50.45.115.55.95,92|gengar,ghost/poison,15,405,60.65.60.130.75.110,93|onix,rock/ground,88,2100,35.45.160.30.45.70,|drowzee,psychic,10,324,60.48.45.43.90.42,|hypno,psychic,16,756,85.73.70.73.115.67,96|krabby,water,4,65,30.105.90.25.25.50,|kingler,water,13,600,55.130.115.50.50.75,98|voltorb,electric,5,104,40.30.50.55.55.100,|electrode,electric,12,666,60.50.70.80.80.150,100|exeggcute,grass/psychic,4,25,60.40.80.60.45.40,|exeggutor,grass/psychic,20,1200,95.95.85.125.75.55,102|cubone,ground,4,65,50.50.95.40.50.35,|marowak,ground,10,450,60.80.110.50.80.45,104|hitmonlee,fighting,15,498,50.120.53.35.110.87,|hitmonchan,fighting,14,502,50.105.79.35.110.76,|lickitung,normal,12,655,90.55.75.60.75.30,|koffing,poison,6,10,40.65.95.60.45.35,|weezing,poison,12,95,65.90.120.85.70.60,109|rhyhorn,ground/rock,10,1150,80.85.95.30.30.25,|rhydon,ground/rock,19,1200,105.130.120.45.45.40,111|chansey,normal,11,346,250.5.5.35.105.50,|tangela,grass,10,350,65.55.115.100.40.60,|kangaskhan,normal,22,800,105.95.80.40.80.90,|horsea,water,4,80,30.40.70.70.25.60,|seadra,water,12,250,55.65.95.95.45.85,116|goldeen,water,6,150,45.67.60.35.50.63,|seaking,water,13,390,80.92.65.65.80.68,118|staryu,water,8,345,30.45.55.70.55.85,|starmie,water/psychic,11,800,60.75.85.100.85.115,120|mr-mime,psychic/fairy,13,545,40.45.65.100.120.90,|scyther,bug/flying,15,560,70.110.80.55.80.105,|jynx,ice/psychic,14,406,65.50.35.115.95.95,|electabuzz,electric,11,300,65.83.57.95.85.105,|magmar,fire,13,445,65.95.57.100.85.93,|pinsir,bug,15,550,65.125.100.55.70.85,|tauros,normal,14,884,75.100.95.40.70.110,|magikarp,water,9,100,20.10.55.15.20.80,|gyarados,water/flying,65,2350,95.125.79.60.100.81,129|lapras,water/ice,25,2200,130.85.80.85.95.60,|ditto,normal,3,40,48.48.48.48.48.48,|eevee,normal,3,65,55.55.50.45.65.55,|vaporeon,water,10,290,130.65.60.110.95.65,133|jolteon,electric,8,245,65.65.60.110.95.130,133|flareon,fire,9,250,65.130.60.95.110.65,133|porygon,normal,8,365,65.60.70.85.75.40,|omanyte,rock/water,4,75,35.40.100.90.55.35,|omastar,rock/water,10,350,70.60.125.115.70.55,138|kabuto,rock/water,5,115,30.80.90.55.45.55,|kabutops,rock/water,13,405,60.115.105.65.70.80,140|aerodactyl,rock/flying,18,590,80.105.65.60.75.130,|snorlax,normal,21,4600,160.110.65.65.110.30,|articuno,ice/flying,17,554,90.85.100.95.125.85,|zapdos,electric/flying,16,526,90.90.85.125.90.100,|moltres,fire/flying,20,600,90.100.90.125.85.90,|dratini,dragon,18,33,41.64.45.50.50.50,|dragonair,dragon,40,165,61.84.65.70.70.70,147|dragonite,dragon/flying,22,2100,91.134.95.100.100.80,148|mewtwo,psychic,20,1220,106.110.90.154.90.130,|mew,psychic,4,40,100.100.100.100.100.100,', DESC='Después de nacer, crece alimentándose de las semillas de su lomo.|Cuando el bulbo de su lomo se hincha, desprende un dulce aroma para indicar el florecimiento.|Después de un día de lluvia, la flor de su lomo tiene un aroma más potente y atrae a otros Pokémon.|Este Pokémon nace con una llama en la punta de la cola. Si la llama se apagara, el Pokémon se debilitaría.|Cuando balancea la ardiente cola, eleva la temperatura a niveles muy altos.|Con las alas que tiene puede alcanzar una altura de casi 1400 m. Suele escupir fuego por la boca.|Lanza agua a su presa desde el agua. Se esconde en su concha cuando se siente en peligro.|Se dice que vive 10 000 años. Su peluda cola es un símbolo de longevidad.|Es un Pokémon imponente. Tiene reactores de agua en el caparazón, que le sirven para atacar con fuerza.|Sus patas tienen ventosas con las que se adhiere a cualquier sitio. Escala árboles buscando forraje.|Este Pokémon es vulnerable al ataque cuando su coraza es blanda y no lo protege del todo.|Tiene las alas protegidas con una capa impermeable, de ahí que pueda volar también cuando llueve.|Su venenoso aguijón es muy potente y su colorido cuerpo hace que los enemigos huyan.|Se esconde de sus atacantes entre las ramas de los árboles mientras espera a evolucionar.|Puede aparecer en enjambres volando a gran velocidad. Suele usar el venenoso aguijón inferior para atacar.|Es manso y prefiere evitar los problemas. Sin embargo, si le molestan atacará ferozmente.|Muy protector de su amplio territorio, este Pokémon picoteará ferozmente a los intrusos.|Para intimidar a su enemigo, extiende las increíbles alas que tiene. Este Pokémon vuela a una velocidad increíble.|Tiene unos largos y afilados colmillos que no dejan de crecer. Le resultan muy útiles para destruir cosas.|Con las membranas de las patas traseras, puede atravesar ríos. Busca su alimento en zonas extensas.|Come bichos en zonas de hierba. Agita sus cortas alas muy rápido para mantenerse en el aire.|Tiene energía para volar todo el día con sus grandes alas. Lucha con su afilado pico.|Es muy silencioso y cauteloso. Come huevos de pájaros como los de Pidgey y Spearow.|Para intimidar a sus enemigos, hincha el pecho y echa aire por la boca emitiendo sonidos.|Las bolsas de las mejillas están llenas de electricidad, que libera cuando se siente amenazado.|Puede emitir ráfagas de 100 000 voltios capaces de acabar con rivales enormes.|Como odia el agua, vive en madrigueras muy profundas en zonas áridas. Puede hacerse una bola al instante.|Ante el peligro, se acurruca en un espinoso ovillo. De esta forma puede rodar para atacar o escapar.|De pequeño tamaño y dócil, cuando se le ataca, utiliza el cuerno venenoso que tiene encima de la cabeza.|Cuando alimenta a sus crías, primero mastica y ablanda la comida y luego la escupe para su prole.|Tiene el cuerpo recubierto de escamas duras y cortantes. Cuando se inquieta, las usa para defenderse.|Cambia la orientación de las grandes orejas que tiene para oír mejor. Si se enfada, despliega sus púas venenosas.|Un Pokémon agresivo, siempre listo para atacar. El cuerno de la cabeza segrega un potente veneno.|Un golpe de su poderosa cola puede partir un poste de teléfono como si fuese una cerilla.|La luz de luna que guarda en las alas de su lomo parece darle la habilidad de flotar en el aire.|Un encantador y tímido Pokémon muy raro de ver. Corre y se oculta en cuanto siente que viene gente.|De pequeño, tiene seis colas increíbles. A medida que crece, le van saliendo más.|Muy inteligente y vengativo. Agarrar una de sus colas podría traer 1000 años de mala suerte.|Si se hincha para cantar una nana, cantará más tiempo y podría causar sopor en el público.|Su cuerpo es blando y gomoso. Cuando se enfada, traga aire y se hincha muchísimo.|No tiene ojos. Se guía por las ondas ultrasónicas que emite. El eco le indica por dónde tiene que ir en la oscuridad.|Cuando chupa sangre, no para hasta hartarse. Por la noche sale volando a la caza de presas.|Su nombre científico es “Oddium Wanderus”. Se dice que de noche puede llegar a desplazarse hasta 300 m con sus dos raíces.|La miel que emana de su boca posee un hedor capaz de derribar enemigos a 2 km de distancia.|Tiene los pétalos más grandes del mundo. Estos expulsan densas nubes de polen tóxico al caminar.|Escarba bajo el suelo para roer las raíces de los árboles. Sus setas absorben los nutrientes.|Cuanto más grande sea la seta de su lomo, más resistentes serán las esporas que esta suelta.|Vive entre las sombras de árboles altos, donde come insectos. Por la noche, le atrae la luz.|Tiene las alas cubiertas de un polvillo de escamas que esparce cada vez que las bate.|Su piel es muy fina. Si se expone a la luz, su sangre se calienta y su crecimiento se debilita.|Muy poderosos, pueden excavar hasta los terrenos más duros a una profundidad de más de 100 km.|Adora los objetos redondos. De noche, camina por las calles en busca de monedas perdidas.|Sus ágiles músculos le permiten moverse sin hacer ruido. Ataca al instante.|Tiene poderes místicos que no recuerda haber usado. Por eso, siempre parece desconcertado.|Las patas traseras palmípedas le permiten nadar. Es común verlo chapotear con estilo en lagos y otras zonas acuáticas.|Vive en colonias en los árboles. Si uno se enfada, el resto de la manada ataca sin motivo.|Siempre está tremendamente enfadado. Cuando se empeña en una presa, no hay distancia para él.|De naturaleza valiente y honrada, se enfrenta sin miedo a enemigos más grandes y fuertes.|Su magnífico ladrido transmite majestuosidad. Todo el que lo escuche no podrá evitar adularlo.|La dirección de la espiral en el vientre cambia según el área. Prefiere nadar a correr.|Tiene unas extremidades inferiores muy desarrolladas. Aunque puede vivir en tierra, prefiere el medio acuático.|Experto nadador tanto a braza como a crol. Gana fácilmente a los nadadores profesionales.|Siente los ataques inminentes y se teletransporta a un lugar seguro, antes de que estos puedan darle.|Si usa sus habilidades, emite ondas alfa especiales que hacen que las máquinas fallen.|Su cerebro puede ganar al de un ordenador de alta gama. Tiene un coeficiente intelectual de 5000.|Es una masa de músculos y, aunque es pequeño, tiene fuerza de sobra para tomar en brazos a 100 personas.|Puede levantar un gran camión con una mano. Utiliza su fuerza para ayudar a la gente.|Usa sus cuatro poderosos brazos para agarrar a su enemigo y lanzarlo lo más lejos posible.|Tiene cara de persona. Por el aspecto que tiene se ha comentado que podría ser algún tipo de mandrágora legendaria.|Escupe Polvo Veneno para envenenar al enemigo y, luego, lo liquida con Ácido.|Cuando este Pokémon ingiere algo, incluso el objeto más duro se disolverá al instante.|Va a la deriva a poca profundidad. Si es pescado por accidente, el castigo será su punzante ácido.|Tiene 80 tentáculos que se mueven a su aire. Con ellos, pica, envenena y causa un dolor agudo e intenso.|Es imposible distinguirlos de las rocas. Para probar su dureza, chocan entre sí en duelo.|Se mueve rodando cuesta abajo y sobre cualquier obstáculo, sin frenar ni cambiar de dirección.|Ni siquiera la dinamita puede dañar su cuerpo rocoso. Muda la piel una vez al año.|Fortalece las patas mientras sigue a sus padres. Corre en el campo y en la montaña todo el día.|Galopa a casi 240 km por hora. Su crin ardiente parece una flecha cuando corre.|Descansa ocioso junto al agua. Si algo muerde su cola, no lo notará en todo el día.|Según parece, cuando Slowpoke fue a pescar al río, le mordió un Shellder en la cola y así se convirtió en Slowbro.|Está suspendido en el aire y no para de moverse. A través de las extremidades laterales dispara Onda Trueno.|Es capaz de elevar 2 °C la temperatura en un radio de un kilómetro emitiendo extrañas ondas electromagnéticas.|Siempre lleva un puerro consigo, con el que construye su nido.|Parece que los cerebros de sus dos cabezas se comunican por telepatía.|Es una especie muy rara y difícil de encontrar. Las tres cabezas simbolizan la alegría, la tristeza y la ira.|Está recubierto de un pelaje de color azul, y tiene una piel gruesa y tosca. Se mantiene activo a -40 °C.|Su aerodinámico cuerpo avanza fácilmente por el agua. Cuanto más fría, más diversión.|Aparece en zonas asquerosas. Crece absorbiendo los residuos tóxicos expulsados por las fábricas.|Su cuerpo segrega un fluido tóxico que elimina la vida vegetal cuando la toca.|Cuando atenaza a sus enemigos, se vuelve vulnerable. Por eso solo utiliza esta técnica como último recurso.|La concha que lo cubre es extremadamente dura. No es posible causarle rasguños y solo se abre si lo atacan.|Nació a partir de gases venenosos que asfixiarían a cualquiera que se viera envuelto en ellos.|Utiliza su lengua gaseosa para chupar la vida de la víctima. Acecha a sus presas en la oscuridad.|De noche, se oculta en las sombras y absorbe el calor de la gente. El frío que transmite es estremecedor.|Suele vivir bajo tierra. Va buscando comida a medida que se va abriendo camino a 80 km por hora.|Si crees haber tenido un buen sueño y no puedes acordarte, seguro que se lo ha comido un Drowzee.|Mirar su péndulo puede inducir al sueño en tres segundos, incluso si acabas de despertarte.|Es fácil encontrarlo cerca del mar. Las largas pinzas que tiene vuelven a crecer si se las quitan de su sitio.|Su pinza es muy grande. Si la levanta demasiado rápido, pierde el equilibrio y se tambalea.|Suele vivir en centrales de energía. Mucha gente acaba muy mal al confundirlo con una Poké Ball.|Almacena una enorme cantidad de electricidad en su cuerpo. Una pequeña sacudida le hará explotar.|Aunque los huevos que lo constituyen parecen de verdad, se ha visto que son como semillas.|Se le llama la Selva Andante. Si una cabeza crece demasiado, se cae y forma un Exeggcute.|Siempre lleva la calavera de su difunta madre, así que nadie sabe cómo es su cara oculta.|El hueso que lleva es su gran arma. Lo lanza hábilmente como un bumerán y deja a todos fuera de combate.|Si empieza a dar patadas, sus patas se alargarán aún más para golpear al enemigo en su huida.|Dicen que tiene el alma de un boxeador profesional. Da puñetazos a la velocidad del rayo.|La lengua es tan larga que duplica su altura. Es útil porque puede moverla para agarrar comida y atacar.|Los gases de su cuerpo le permiten flotar. Estos gases, además de oler mal, también son explosivos.|En raras ocasiones, se produce una mutación y dos pequeños Koffing se unen formando un Weezing.|Es un poco torpe al girar debido a sus cuatro cortas patas. Solo puede atacar y correr en una dirección.|Cuando evoluciona, comienza a andar con las patas traseras. Es capaz de horadar rocas con el cuerno que tiene.|Pone varios huevos al día. Según parece son muy nutritivos y están riquísimos.|Enreda cualquier cosa que se mueva con sus lianas. Si te atrapa, te hará cosquillas con su delicado balanceo.|Si no hay peligro, el joven sale de la bolsa y juega. El adulto vigila atentamente al joven.|Hace su nido entre los corales. Si se siente en peligro, escupe tinta y huye.|Puede nadar hacia atrás moviendo rápidamente las aletas pectorales y la robusta cola que tiene.|Sus aletas dorsal, trasera y pectoral ondean gráciles en el agua. Por eso es llamado el Bailarín Acuático.|Hace su nido en los agujeros que cava con el cuerno. Defiende sus huevos con su vida.|Suele aparecer en grupos en la orilla de la playa. Por la noche, el órgano central que tiene brilla con una luz roja.|El centro de su cuerpo alberga un órgano que emite extrañas señales de radio en la noche.|Dicen que puede hacer un muro a partir del aire mediante la pantomima. Es experto en crear ilusiones ópticas.|Avanza por la hierba con sus afiladas guadañas, más rápido de lo que el ojo humano pueda percibir.|Habla emitiendo sonidos que parecen humanos. Se está intentando descifrar lo que dice cuando habla.|Le encanta alimentarse de alta tensión. A veces, aparece cerca de centrales eléctricas y zonas similares.|Nació en el centro de un volcán. Su cuerpo está cubierto de llamas que brillan como el Sol.|Arremete violentamente con su cornamenta. Cuando llega el frío, se adentra en los bosques.|Cuando va a usar Placaje, se azota repetidas veces con las tres colas que tiene.|En un pasado lejano, era más fuerte de lo que hoy son sus débiles descendientes.|No es frecuente verlo en su medio. Es enorme y malvado, y capaz de destruir ciudades enteras de un ataque.|Tiene un coeficiente intelectual tan alto que puede entender el lenguaje humano. Le encanta llevar a gente sobre el lomo.|Tiene la capacidad de reorganizar su estructura celular para convertirse en otras formas de vida.|Su irregular estructura genética encierra el secreto de su capacidad para adoptar evoluciones de lo más diversas.|Ha evolucionado para adaptarse a la vida acuática. Se mimetiza a la perfección con el agua.|Acumula iones negativos de la atmósfera para lanzar rayos de 10 000 voltios de potencia.|Almacena llamas en el interior de su cuerpo. Tras inhalar profundamente, las lanza a una temperatura de 1700 °C.|Un Pokémon formado por códigos de programación. Se mueve libre por el ciberespacio.|Resucitado de un fósil, este Pokémon usa el aire de su concha para sumergirse y emerger.|Cuando agarra a su presa, nunca la deja escapar. Se la come despedazándola con sus colmillos.|Es un Pokémon regenerado a partir de un fósil de una criatura ancestral. Está protegido por un duro caparazón.|Este Pokémon es un hábil y rápido nadador. Atrapa a su presa para drenar sus fluidos vitales.|Dicen que este malvado Pokémon volaba por los antiguos cielos profiriendo sus agudos gritos.|Su estómago puede digerir todo tipo de comida, incluso si está podrida o mohosa.|Es un legendario pájaro Pokémon. Se aparece a la gente que se ha perdido en las heladas montañas.|Legendario Pokémon pájaro del que se dice que vive en los nubarrones. Controla los rayos eléctricos.|Uno de los legendarios Pokémon pájaro. Dicen que su presencia anuncia la llegada de la primavera.|Este Pokémon está lleno de vida. Muda su piel continuamente y crece cada vez más.|Es un Pokémon misterioso. Está rodeado de una sutil aura y tiene la capacidad de cambiar el clima.|Se dice que vive en algún lugar del mar. Guía a las tripulaciones de los barcos hundidos a la costa.|Pokémon creado por recombinación genética de Mew. Se dice que es el más salvaje de los Pokémon.|Dicen que su ADN contiene el código genético de todos los Pokémon, por lo que conoce cualquier técnica.', EFS='222221201222222222421124104222214241242221421224122222222111210224222224220424124421422222214212421422224222211122211124242241022222242222242212222224221112124224222221424114224122222244222411222122221144121141222122224202222241122122242422221222212202224242221114221422222222221222222420212222242222242211242122221122222442';
+const ART=id=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+const SPR=id=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
+const TIPOS={normal:['normal','#A8A77A'],fire:['fuego','#EE8130'],water:['agua','#6390F0'],grass:['planta','#7AC74C'],electric:['eléctrico','#F7D02C'],ice:['hielo','#96D9D6'],fighting:['lucha','#C22E28'],poison:['veneno','#A33EA1'],ground:['tierra','#E2BF65'],flying:['volador','#A98FF3'],psychic:['psíquico','#F95587'],bug:['bicho','#A6B91A'],rock:['roca','#B6A136'],ghost:['fantasma','#735797'],dragon:['dragón','#6F35FC'],steel:['acero','#B7B7CE'],fairy:['hada','#D685AD'],dark:['siniestro','#705746']};
+const TORD='normal fighting flying poison ground rock bug ghost steel fire water grass electric psychic ice dragon dark fairy'.split(' ');
+const ESP={'nidoran-f':'Nidoran ♀','nidoran-m':'Nidoran ♂','mr-mime':'Mr. Mime','farfetchd':"Farfetch’d"};
+const nombre=n=>ESP[n]||n[0].toUpperCase()+n.slice(1);
+const DES=DESC.split('|');
+const POKE=DATOS.split('|').map((s,i)=>{const[n,t,h,w,st,e]=s.split(',');return{id:i+1,n:nombre(n),tipos:t.split('/'),height:+h,weight:+w,stats:st.split('.').map(Number),evo:+e||0,desc:DES[i]}});
+const claro=t=>/electric|ice|ground|steel/.test(t)?';color:#003a70;text-shadow:none':'';
+const badge=t=>`<span class="tipo" style="background:${TIPOS[t][1]}${claro(t)}">${TIPOS[t][0]}</span>`;
+const badges=p=>p.tipos.map(badge).join(' ');
+const ef=(a,d)=>+EFS[TORD.indexOf(a)*18+TORD.indexOf(d)]/2;
+const recibe=(t,p)=>p.tipos.reduce((m,d)=>m*ef(t,d),1);
+const ataca=(a,b)=>Math.max(...a.tipos.map(t=>recibe(t,b)));
+const mejor=(a,b)=>a.tipos.map(t=>[t,recibe(t,b)]).sort((u,v)=>v[1]-u[1])[0];
+const fmt=v=>(v/10).toLocaleString('es');
+const frac=m=>m===.5?'½':m===.25?'¼':m;
+const norm=s=>s.normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase();
+const mezcla=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const azar=(n,f=()=>true)=>mezcla(POKE.filter(f)).slice(0,n);
+const boton=(txt,html)=>{const b=document.createElement('button');if(html)b.innerHTML=txt;else b.textContent=txt;return b};
+const tarjeta=(p,conTipos=true)=>boton(`<img alt="" src="${ART(p.id)}"><div>${p.n}</div><div class="tip">${conTipos?badges(p):''}</div><div class="dato"></div>`,1);
+const anima=e=>{e.classList.remove('anim');void e.offsetWidth;e.classList.add('anim')};
+const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const escribe=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+/* Sonido */
+let sonido=true,audio;
+function tono(notas){
+  if(!sonido)return;
+  audio=audio||new AudioContext();audio.resume();
+  const t0=audio.currentTime;
+  notas.forEach(([f,ini,dur,tipo,vol])=>{
+    const o=audio.createOscillator(),g=audio.createGain(),t=t0+ini;
+    o.type=tipo;o.frequency.value=f;
+    g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,t+dur*.7);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+dur);
+  });
+}
+const pitido=ok=>tono(ok
+  ?[[587,0,.09,'square',.06],[880,.1,.09,'square',.06],[740,.2,.09,'square',.06],[988,.3,.16,'square',.06],[880,.48,.09,'square',.06],[1175,.58,.5,'square',.06],[294,0,.28,'triangle',.14],[392,.3,.26,'triangle',.14],[370,.58,.5,'triangle',.14]]
+  :[[392,0,.22,'triangle',.18],[330,.22,.22,'triangle',.18],[262,.44,.45,'triangle',.18]]);
+const blip=()=>tono([[660,0,.06,'sine',.12],[990,.06,.12,'sine',.12]]);
+
+/* Niveles, récords, capturas y jugadores */
+const NIV=['Fácil','Medio','Difícil'];
+const REQ={quien:'consigue 24 de 40 puntos',duelo:'llega a una racha de 5',memory:'termina con pocos intentos',combate:'llega a una racha de 5',tipo:'acierta 7 de 10',ordena:'llega a una racha de 3'};
+const REC={quien:['Récord',1],duelo:['Mejor racha',1],memory:['Menos intentos',-1],combate:['Mejor racha',1],tipo:['Récord',1],ordena:['Mejor racha',1]};
+const DOS=['quien','duelo'], J=['🔴 Jugador 1','🔵 Jugador 2'];
+let prog=Object.assign({quien:1,duelo:1,memory:1,combate:1,tipo:1,ordena:1},lee('pokeprog',{}));
+let recs=lee('pokerec',{}),cap=new Set(lee('pokecap',[]));
+let modo='quien',jug=1,nivel={quien:0,duelo:0,memory:0,combate:0,tipo:0,ordena:0},iniciado={quien:1};
+let racha={duelo:0,combate:0,ordena:0};
+const unJug=m=>jug===1||!DOS.includes(m);
+function pintaNiv(){
+  const dex=modo==='dex';
+  $('niv').hidden=dex;$('bj').hidden=!DOS.includes(modo);$('marc').hidden=modo!=='quien';
+  $('niv').innerHTML='';
+  if(dex){$('req').textContent='';return}
+  NIV.forEach((n,i)=>{
+    const lock=i>=prog[modo],b=boton(lock?'🔒 '+n:n);
+    b.disabled=lock;if(i===nivel[modo])b.className='act';
+    b.onclick=()=>{nivel[modo]=i;pintaNiv();arranca(modo)};
+    $('niv').append(b);
+  });
+  const partes=[],r=recs[modo+nivel[modo]];
+  if(nivel[modo]<2&&prog[modo]<=nivel[modo]+1)partes.push(`Para abrir ${NIV[nivel[modo]+1]}: ${REQ[modo]}`);
+  if(r!==undefined&&unJug(modo))partes.push(`${REC[modo][0]}: ${r}`);
+  if(!unJug(modo))partes.push('Partida a 2 jugadores: no cuenta para niveles ni récords');
+  $('req').textContent=partes.join(' · ');
+}
+function desbloquea(m){
+  const i=nivel[m];
+  if(unJug(m)&&i<2&&prog[m]<i+2){prog[m]=i+2;escribe('pokeprog',prog);pintaNiv();return ` ¡Nivel ${NIV[i+1]} desbloqueado!`}
+  return '';
+}
+function record(m,v){
+  if(!unJug(m))return '';
+  const k=m+nivel[m],o=recs[k],d=REC[m][1];
+  if(o===undefined||(d>0?v>o:v<o)){recs[k]=v;escribe('pokerec',recs);pintaNiv();return o===undefined?'':' ¡Nuevo récord!'}
+  return '';
+}
+const captura=p=>{if(cap.has(p.id))return '';cap.add(p.id);escribe('pokecap',[...cap]);return ` ★ ¡${p.n} capturado! (${cap.size}/151)`};
+const ganador=a=>a[0]===a[1]?'¡Empate!':`¡Gana ${J[a[0]>a[1]?0:1]}!`;
+
+/* ¿Quién es? */
+let usados=[],pts=[0,0],ronda=0,pistas=[],nPista=0,fallos=0,actual;
+const turno=()=>(ronda-1)%jug;
+const marcador=()=>$('marc').textContent=jug===1?`Ronda ${ronda}/${TOTAL} · Puntos: ${pts[0]}`:`Ronda ${ronda}/${TOTAL*2} · J1: ${pts[0]} · J2: ${pts[1]}`;
+async function nueva(){
+  $('bn').hidden=true;$('bp').hidden=true;$('ops').innerHTML='';$('info').textContent='';fallos=0;
+  const img=$('img');img.hidden=true;img.className='';$('carga').textContent='Buscando…';
+  let p;do p=POKE[Math.floor(Math.random()*151)];while(usados.includes(p.id));
+  try{img.src=ART(p.id);await img.decode()}catch(e){
+    $('carga').textContent='No se pudo cargar. Revisa internet.';
+    $('bn').textContent='Reintentar';$('bn').hidden=false;$('bn').onclick=nueva;return;
+  }
+  actual=p;usados.push(p.id);ronda++;marcador();
+  img.hidden=false;$('carga').textContent='';
+  if(jug===2)$('info').innerHTML=`<b>Turno de ${J[turno()]}</b><br>`;
+  const lv=nivel.quien;
+  pistas=[`Tipo: ${badges(p)}`,`Mide ${fmt(p.height)} m y pesa ${fmt(p.weight)} kg`,`Su nombre empieza por «${p.n[0]}»`];
+  if(lv===2)pistas.splice(2,0,`Su nombre tiene ${norm(p.n).length} letras`);
+  nPista=0;$('bp').hidden=false;$('bp').disabled=false;
+  if(lv<2){
+    let cand=POKE.filter(x=>x!==p);
+    if(lv===1){const mismo=cand.filter(x=>x.tipos.some(t=>p.tipos.includes(t)));if(mismo.length>=3)cand=mismo}
+    mezcla([p,...mezcla(cand).slice(0,3)]).forEach(o=>{const b=boton(o.n);b.onclick=()=>resolver(o===p,b);$('ops').append(b)});
+  }else{
+    $('ops').innerHTML='<form id="adiv"><input id="resp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe su nombre" aria-label="Nombre del Pokémon"><button>Comprobar</button></form>';
+    const r=boton('Me rindo');r.style.gridColumn='1/-1';r.onclick=()=>resolver(false);$('ops').append(r);
+    $('adiv').onsubmit=e=>{
+      e.preventDefault();const inp=$('resp'),v=norm(inp.value);if(!v)return;
+      if(v===norm(p.n))return resolver(true);
+      fallos++;pitido(false);inp.value='';anima(inp);inp.classList.add('fallo');setTimeout(()=>inp.classList.remove('fallo'),300);
+      if(fallos>=3)resolver(false);else $('info').innerHTML+=`No es ese. Te quedan ${3-fallos} intentos.<br>`;
+    };
+  }
+}
+function resolver(ok,b){
+  const gana=ok?Math.max(0,4-nPista-fallos):0;
+  pts[turno()]+=gana;pitido(ok);marcador();
+  $('ops').querySelectorAll('button,input').forEach(x=>{x.disabled=true;if(x.textContent===actual.n)x.classList.add('bien')});
+  if(b&&!ok)b.classList.add('mal');
+  const inp=$('resp');if(inp){inp.value=actual.n;inp.classList.add(ok?'bien':'mal')}
+  $('img').className='ver';$('bp').hidden=true;
+  let t=(jug===2?J[turno()]+': ':'')+(ok?`¡Muy bien! Es ${actual.n}. Ganas ${gana} puntos.`:`Casi. Era ${actual.n}.`)+(ok?captura(actual):'')+`<br>${badges(actual)}`;
+  const fin=ronda===TOTAL*jug;
+  if(fin&&jug===1){
+    t+=`<br>Fin de la partida: ${pts[0]} de ${TOTAL*4} puntos.`+record('quien',pts[0]);
+    t+=pts[0]>=24?desbloquea('quien'):nivel.quien<2?' Necesitas 24 para subir de nivel.':'';
+  }else if(fin)t+=`<br>Fin: J1 ${pts[0]} – J2 ${pts[1]}. ${ganador(pts)}`;
+  $('info').innerHTML=t+'<br><button id="verf" style="padding:4px 12px;font-size:.9rem;margin-top:6px">Ver ficha en la Pokédex</button>';
+  $('verf').onclick=()=>{document.querySelector('nav [data-j="dex"]').click();ficha(actual)};
+  $('bn').textContent=fin?'Jugar otra vez':'Siguiente';$('bn').hidden=false;
+  $('bn').onclick=()=>fin?arranca('quien'):nueva();
+}
+$('bp').onclick=()=>{$('info').innerHTML+=pistas[nPista++]+'<br>';$('bp').disabled=nPista===pistas.length};
+
+/* Peso y altura */
+let dTurnos=0,dPts=[0,0];
+function duelo(){
+  const lv=nivel.duelo,cnt=lv===2?3:2,peso=Math.random()<.5,k=peso?'weight':'height',u=peso?'kg':'m',quien=dTurnos%2;
+  let g,vals,max,min;
+  do{g=azar(cnt);vals=g.map(p=>p[k]);max=Math.max(...vals);min=Math.min(...vals)}
+  while(vals.filter(v=>v===max).length>1||(lv===0&&max<2*min)||(lv===1&&max>=2*min));
+  $('cartas').className='rej cartas '+(cnt===3?'tres':'dos');$('cartas').innerHTML='';
+  $('preg').textContent=(jug===2?J[quien]+': ':'')+(peso?'¿Quién pesa más?':'¿Quién es más alto?');
+  $('res').textContent=jug===1?`Racha: ${racha.duelo}`:`J1: ${dPts[0]} · J2: ${dPts[1]}`;
+  $('otro').hidden=true;$('otro').textContent='Siguiente';$('otro').onclick=duelo;
+  const cs=g.map(p=>{
+    const b=tarjeta(p);
+    b.onclick=()=>{
+      const ok=p[k]===max;pitido(ok);
+      cs.forEach((x,i)=>{x.disabled=true;x.querySelector('.dato').textContent=fmt(g[i][k])+' '+u;if(g[i][k]===max)x.classList.add('bien')});
+      if(!ok)b.classList.add('mal');
+      let t=ok?'¡Correcto!':`Casi. Ganaba ${g[vals.indexOf(max)].n}.`;
+      if(cnt===2)t+=` La diferencia es de ${fmt(max-min)} ${u}.`;
+      if(jug===1){
+        racha.duelo=ok?racha.duelo+1:0;t+=` Racha: ${racha.duelo}.`;
+        if(ok)t+=record('duelo',racha.duelo);if(racha.duelo>=5)t+=desbloquea('duelo');
+      }else{
+        if(ok)dPts[quien]++;dTurnos++;t+=` J1: ${dPts[0]} · J2: ${dPts[1]}.`;
+        if(dTurnos>=TOTAL*2){t+=' Fin: '+ganador(dPts);$('otro').textContent='Jugar otra vez';$('otro').onclick=()=>arranca('duelo')}
+      }
+      $('res').textContent=t;$('otro').hidden=false;
+    };
+    $('cartas').append(b);return b;
+  });
+}
+
+/* Memory */
+function memory(){
+  const pares=[4,6,8][nivel.memory],lim=pares*2;
+  $('mesa').style.setProperty('--col',pares===6?3:4);
+  const cartas=mezcla(azar(pares).flatMap(p=>[{p,img:1},{p,img:0}]));
+  let abierta=null,espera=false,intentos=0,hechas=0;
+  $('mesa').innerHTML='';
+  $('mest').textContent='Une cada Pokémon con su nombre.'+(nivel.memory<2?` Para subir de nivel: ${lim} intentos o menos.`:'');
+  cartas.forEach(c=>{
+    const b=boton('?');
+    b.onclick=()=>{
+      if(espera||b.classList.contains('abierta'))return;
+      b.classList.add('abierta');
+      b.innerHTML=c.img?`<img alt="${c.p.n}" src="${ART(c.p.id)}">`:c.p.n;
+      if(!abierta){abierta={b,c};return}
+      const a=abierta;abierta=null;intentos++;
+      const ok=a.c.p===c.p;pitido(ok);
+      if(ok){a.b.classList.add('ok');b.classList.add('ok');hechas++}
+      else{espera=true;setTimeout(()=>{[a.b,b].forEach(x=>{x.classList.remove('abierta');x.textContent='?'});espera=false},1300)}
+      if(hechas===pares){
+        let t=`¡Completado en ${intentos} intentos!`+record('memory',intentos);
+        t+=intentos<=lim?desbloquea('memory'):nivel.memory<2?` Para subir de nivel necesitas ${lim} o menos.`:'';
+        $('mest').textContent=t;
+      }else $('mest').textContent=`Parejas: ${hechas}/${pares} · Intentos: ${intentos}`;
+    };
+    $('mesa').append(b);
+  });
+}
+
+/* Combate: ¿quién tiene ventaja de tipo? */
+function combate(){
+  const lv=nivel.combate;let a,b,x,y,r;
+  do{[a,b]=azar(2);x=ataca(a,b);y=ataca(b,a);r=x>y?0:y>x?1:2}while(lv===0?r===2:r===2&&Math.random()<.5);
+  $('luch').innerHTML='';$('cops').innerHTML='';$('csig').hidden=true;
+  $('cres').textContent=`Racha: ${racha.combate}`;
+  const cs=[a,b].map((p,i)=>{const c=tarjeta(p,lv<2);c.onclick=()=>resp(i);$('luch').append(c);return c});
+  if(lv>0){const e=boton('Empate');e.onclick=()=>resp(2);$('cops').append(e)}
+  function resp(i){
+    const ok=i===r;pitido(ok);
+    racha.combate=ok?racha.combate+1:0;
+    $('combate').querySelectorAll('#luch button,#cops button').forEach(z=>z.disabled=true);
+    cs.forEach((c,j)=>{c.querySelector('.tip').innerHTML=badges([a,b][j]);if(j===r)c.classList.add('bien')});
+    if(r===2)$('cops').firstChild.classList.add('bien');
+    if(!ok)(i===2?$('cops').firstChild:cs[i]).classList.add('mal');
+    const[ta,ma]=mejor(a,b),[tb,mb]=mejor(b,a);
+    let t=`${ok?'¡Correcto!':'Casi.'} ${r===2?'Empate: ninguno tiene ventaja.':`Tiene ventaja ${[a,b][r].n}.`}<br>${a.n} ataca con ${badge(ta)} → ×${frac(ma)}<br>${b.n} ataca con ${badge(tb)} → ×${frac(mb)}<br>Racha: ${racha.combate}.`;
+    if(ok)t+=record('combate',racha.combate);if(racha.combate>=5)t+=desbloquea('combate');
+    $('cres').innerHTML=t;$('csig').hidden=false;
+  }
+}
+
+/* ¿Qué tipo es? */
+let tRonda=0,tPts=0,tUsados=[],tActual;
+const clave=a=>[...a].sort().join('/');
+function tipoR(){
+  const lv=nivel.tipo;let p;
+  do p=azar(1,x=>lv>0||x.tipos.length===1)[0];while(tUsados.includes(p.id));
+  tUsados.push(p.id);tRonda++;tActual=p;
+  $('tmarc').textContent=`Ronda ${tRonda}/${TOTAL} · Aciertos: ${tPts}`;
+  $('timg').src=ART(p.id);$('timg').alt=p.n;$('tnom').textContent=p.n;anima($('timg'));
+  $('tres').textContent='';$('tsig').hidden=true;
+  const o=$('tops'),bien=clave(p.tipos);o.innerHTML='';o.className=lv===2?'chips':'rej2';
+  if(lv<2){
+    const otras=lv===0?TORD.filter(t=>t!==p.tipos[0]):[...new Set(POKE.map(x=>clave(x.tipos)))].filter(c=>c!==bien);
+    mezcla([bien,...mezcla(otras).slice(0,3)]).forEach(c=>{
+      const b=boton(c.split('/').map(badge).join(' '),1);
+      if(c===bien)b.dataset.ok=1;b.onclick=()=>tResp(c===bien,b);o.append(b);
+    });
+  }else{
+    let sel=[];
+    TORD.forEach(t=>{
+      const b=boton(TIPOS[t][0]);b.className='chip';b.style.cssText=`background:${TIPOS[t][1]}${claro(t)}`;
+      b.onclick=()=>{if(sel.includes(t))sel=sel.filter(x=>x!==t);else if(sel.length<2)sel.push(t);b.classList.toggle('sel',sel.includes(t))};
+      o.append(b);
+    });
+    const c=boton('Comprobar (elige 1 o 2)');c.classList.add('full');c.onclick=()=>sel.length&&tResp(clave(sel)===bien);o.append(c);
+  }
+}
+function tResp(ok,b){
+  pitido(ok);if(ok)tPts++;
+  $('tops').querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.ok)x.classList.add('bien')});
+  if(b&&!ok)b.classList.add('mal');
+  $('tmarc').textContent=`Ronda ${tRonda}/${TOTAL} · Aciertos: ${tPts}`;
+  let t=`${ok?'¡Correcto!':'Casi.'} ${tActual.n} es de tipo ${badges(tActual)}.`+(ok?captura(tActual):'');
+  const fin=tRonda===TOTAL;
+  if(fin){t+=`<br>Fin: ${tPts} de ${TOTAL} aciertos.`+record('tipo',tPts);t+=tPts>=7?desbloquea('tipo'):nivel.tipo<2?' Necesitas 7 para subir de nivel.':''}
+  $('tres').innerHTML=t;
+  $('tsig').textContent=fin?'Jugar otra vez':'Siguiente';$('tsig').hidden=false;$('tsig').onclick=fin?()=>arranca('tipo'):tipoR;
+}
+
+/* Ordena */
+const MEDIDAS=[['peso',p=>p.weight,v=>fmt(v)+' kg'],['altura',p=>p.height,v=>fmt(v)+' m'],['PS',p=>p.stats[0],v=>v],['ataque',p=>p.stats[1],v=>v],['defensa',p=>p.stats[2],v=>v],['velocidad',p=>p.stats[5],v=>v]];
+function ordena(){
+  const lv=nivel.ordena,n=lv===0?3:4,[nom,f,fm]=MEDIDAS[Math.floor(Math.random()*(lv===2?6:2))];
+  let g,v;
+  do{g=azar(n);v=g.map(f).sort((a,b)=>a-b)}while(v.some((x,i)=>i&&(x===v[i-1]||(lv===0&&x<1.5*v[i-1]))));
+  $('opreg').textContent=`Toca de menor a mayor: ${nom}`;
+  $('ores').textContent=`Racha: ${racha.ordena}`;$('osig').hidden=true;
+  const z=$('ocartas');z.innerHTML='';z.className='rej cartas '+(n===3?'tres':'dos');
+  const orden=[];
+  const cs=g.map(p=>{
+    const c=tarjeta(p);c.insertAdjacentHTML('afterbegin','<span class="num"></span>');
+    c.onclick=()=>{
+      const i=orden.indexOf(p);
+      if(i>=0){if(i===orden.length-1){orden.pop();c.firstChild.textContent=''}return}
+      orden.push(p);c.firstChild.textContent=orden.length;blip();
+      if(orden.length===n)comprueba();
+    };
+    z.append(c);return c;
+  });
+  function comprueba(){
+    const ok=orden.every((p,i)=>!i||f(p)>f(orden[i-1])),bien=[...g].sort((a,b)=>f(a)-f(b));
+    pitido(ok);racha.ordena=ok?racha.ordena+1:0;
+    cs.forEach((c,i)=>{c.disabled=true;c.querySelector('.dato').textContent=fm(f(g[i]));c.classList.add(orden.indexOf(g[i])===bien.indexOf(g[i])?'bien':'mal')});
+    let t=`${ok?'¡Correcto!':'Casi.'} De menor a mayor: ${bien.map(p=>p.n).join(' < ')}. Racha: ${racha.ordena}.`;
+    if(ok)t+=record('ordena',racha.ordena);if(racha.ordena>=3)t+=desbloquea('ordena');
+    $('ores').textContent=t;$('osig').hidden=false;
+  }
+}
+
+/* Pokédex: buscador, ficha, capturas y comparador */
+const STATS=['PS','Ataque','Defensa','At. Esp.','Def. Esp.','Velocidad'];
+let comp=[],ftipo=null,fcap=false,fichaP=null;
+const num=p=>'#'+String(p.id).padStart(3,'0');
+const colorSt=v=>v<50?'#e3350d':v<80?'#ffcb05':v<110?'#7AC74C':'#1f9d55';
+const pintaCapt=()=>$('capt').textContent=`★ Capturados: ${cap.size}/151`;
+function dexInit(){
+  const bc=boton('★ Capturados');bc.className='chip';bc.style.cssText='background:#003a70';
+  bc.onclick=()=>{fcap=!fcap;bc.classList.toggle('sel',fcap);resultados()};$('ftipos').append(bc);
+  TORD.forEach(t=>{
+    const b=boton(TIPOS[t][0]);b.className='chip';b.style.cssText=`background:${TIPOS[t][1]}${claro(t)}`;b.dataset.t=t;
+    b.onclick=()=>{ftipo=ftipo===t?null:t;$('ftipos').querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('sel',x.dataset.t===ftipo));resultados()};
+    $('ftipos').append(b);
+  });
+  $('busca').oninput=resultados;pintaCapt();resultados();pintaComp();
+}
+function resultados(){
+  const q=$('busca').value.trim();let l=POKE;
+  if(ftipo)l=l.filter(p=>p.tipos.includes(ftipo));
+  if(fcap)l=l.filter(p=>cap.has(p.id));
+  if(/^\d+$/.test(q))l=l.filter(p=>String(p.id).startsWith(q));
+  else if(q){const n=norm(q);l=l.filter(p=>norm(p.n).includes(n)).sort((a,b)=>norm(b.n).startsWith(n)-norm(a.n).startsWith(n))}
+  else if(!ftipo&&!fcap)l=[];
+  const algo=q||ftipo||fcap;
+  $('resul').innerHTML=algo&&!l.length?'<p>No hay ninguno.</p>':!algo?'<p class="nota">Escribe un nombre o un número, o toca un tipo. Los que aún no has capturado salen en sombra.</p>':'';
+  l.slice(0,fcap?151:30).forEach(p=>{
+    const c=cap.has(p.id),b=boton(`<img alt=""${c?'':' class="sombra"'} loading="lazy" src="${SPR(p.id)}"><br>${c?'★ ':''}${num(p)} ${p.n}`,1);
+    b.onclick=()=>ficha(p);$('resul').append(b);
+  });
+}
+function cadena(p){
+  let r=p;while(r.evo)r=POKE[r.evo-1];
+  const niv=[[r]];
+  for(;;){const hijos=POKE.filter(x=>niv.at(-1).some(y=>x.evo===y.id));if(!hijos.length)break;niv.push(hijos)}
+  if(niv.length===1)return '<p class="cen">No evoluciona (entre los 151).</p>';
+  return '<p class="cen">'+niv.map(g=>g.map(x=>`<button data-id="${x.id}"${x===p?' class="bien"':''}>${x.n}</button>`).join(' / ')).join(' → ')+'</p>';
+}
+function ficha(p,quieto){
+  fichaP=p;
+  const dmg={};TORD.forEach(t=>{const m=recibe(t,p);if(m!==1)(dmg[m]=dmg[m]||[]).push(t)});
+  const g=(m,txt)=>dmg[m]?`<p><b>${txt}:</b> ${dmg[m].map(badge).join(' ')}</p>`:'';
+  const fuerte=TORD.filter(t=>p.tipos.some(a=>ef(a,t)===2)),tot=p.stats.reduce((a,b)=>a+b),en=comp.includes(p);
+  $('ficha').innerHTML=`<img class="grande" alt="${p.n}" src="${ART(p.id)}"><h2>${num(p)} ${p.n}</h2>
+  <p class="cen">${cap.has(p.id)?'★ Capturado':'<span class="nota">Aún sin capturar: acierta su nombre en ¿Quién es? o su tipo en ¿Qué tipo?</span>'}</p>
+  <p class="cen">${badges(p)}<br>Mide ${fmt(p.height)} m · Pesa ${fmt(p.weight)} kg</p><p><i>${p.desc}</i></p>
+  <h3>Estadísticas base</h3>${p.stats.map((v,i)=>`<div class="st"><span>${STATS[i]}</span><b>${v}</b><i style="width:${v/255*100}%;background:${colorSt(v)}"></i></div>`).join('')}
+  <p class="cen"><b>Total: ${tot}</b></p>
+  <h3>Recibe daño</h3>${g(4,'Muchísimo (×4)')}${g(2,'Mucho (×2)')}${g(.5,'Poco (×½)')}${g(.25,'Muy poco (×¼)')}${g(0,'Nada (×0)')}
+  <h3>Sus ataques de tipo son muy eficaces contra</h3><p class="cen">${fuerte.length?fuerte.map(badge).join(' '):'ningún tipo'}</p>
+  <h3>Evolución</h3>${cadena(p)}
+  <p class="cen"><button id="addc"${en?' disabled':''}>${en?'Ya está en el comparador':'+ Añadir al comparador'}</button></p>`;
+  $('ficha').hidden=false;
+  if(!quieto){$('busca').blur();blip();anima($('ficha'));$('ficha').scrollIntoView({behavior:'smooth'})}
+}
+$('ficha').onclick=e=>{
+  const d=e.target.closest('[data-id]');if(d)return ficha(POKE[d.dataset.id-1]);
+  if(e.target.id==='addc'){
+    if(comp.length>=4){e.target.textContent='Máximo 4: quita uno';return}
+    comp.push(fichaP);pintaComp();e.target.disabled=true;e.target.textContent='Añadido ✓';
+  }
+};
+function pintaComp(){
+  const c=$('comp');
+  if(!comp.length){c.innerHTML='<p class="cen nota">Abre la ficha de un Pokémon y pulsa «Añadir al comparador» (hasta 4).</p>';return}
+  const filas=[['Altura',p=>p.height,v=>fmt(v)+' m'],['Peso',p=>p.weight,v=>fmt(v)+' kg'],...STATS.map((s,i)=>[s,p=>p.stats[i],v=>v]),['Total',p=>p.stats.reduce((a,b)=>a+b),v=>v]];
+  const gana=comp.map(()=>[]),pierde=comp.map(()=>[]);
+  let h='<h3>Comparador</h3><table><tr><th></th>'+comp.map((p,i)=>`<th><img alt="" src="${SPR(p.id)}">${p.n}<br><button data-q="${i}" aria-label="Quitar ${p.n}">✕</button></th>`).join('')+'</tr>';
+  filas.forEach(([nom,f,fm])=>{
+    const v=comp.map(f),mx=Math.max(...v),mn=Math.min(...v),dif=mx!==mn;
+    h+=`<tr><td>${nom}</td>`+v.map((x,i)=>{let cl='';if(dif&&x===mx){cl='top';gana[i].push(nom)}else if(dif&&x===mn){cl='low';pierde[i].push(nom)}return `<td class="${cl}">${fm(x)}</td>`}).join('')+'</tr>';
+  });
+  h+='</table>';
+  if(comp.length>1){
+    const lis=a=>a.length?a.join(', '):'nada';
+    h+='<h3>En qué gana y en qué pierde</h3>'+(comp.length>2?'<p class="nota">Con más de dos, «gana» es ser el mejor y «pierde» ser el peor.</p>':'')+
+      comp.map((p,i)=>`<p><b>${p.n}</b>: gana en ${lis(gana[i])}; pierde en ${lis(pierde[i])}.</p>`).join('');
+    h+='<h3>Ventaja de tipo</h3><p class="nota">Daño del mejor ataque de su tipo (fila) contra cada rival (columna).</p><table><tr><th>Ataca</th>'+comp.map(p=>`<th>${p.n}</th>`).join('')+'</tr>'+
+      comp.map(a=>`<tr><td>${a.n}</td>`+comp.map(b=>{if(a===b)return '<td>—</td>';const m=ataca(a,b);return `<td class="${m>=2?'mx2':m===0?'mx0':m<1?'mxh':''}">×${frac(m)}</td>`}).join('')+'</tr>').join('')+'</table>';
+    if(comp.length===2){const[a,b]=comp,x=ataca(a,b),y=ataca(b,a);
+      h+=`<p class="cen"><b>${x>y?a.n+' tiene ventaja de tipo':y>x?b.n+' tiene ventaja de tipo':'Ninguno tiene ventaja de tipo'}.</b></p>`}
+  }
+  h+='<p class="cen"><button id="vaciar">Vaciar comparador</button></p>';
+  c.innerHTML=h;
+}
+$('comp').onclick=e=>{
+  const q=e.target.closest('[data-q]');
+  if(q)comp.splice(+q.dataset.q,1);else if(e.target.id==='vaciar')comp=[];else return;
+  pintaComp();if(fichaP&&!$('ficha').hidden)ficha(fichaP,1);
+};
+
+/* Arranque de cada modo y controles */
+const INI={
+  quien:()=>{usados=[];pts=[0,0];ronda=0;marcador();nueva()},
+  duelo:()=>{racha.duelo=0;dTurnos=0;dPts=[0,0];duelo()},
+  memory:()=>memory(),
+  combate:()=>{racha.combate=0;combate()},
+  tipo:()=>{tRonda=0;tPts=0;tUsados=[];tipoR()},
+  ordena:()=>{racha.ordena=0;ordena()}
+};
+function arranca(m){iniciado[m]=1;INI[m]()}
+$('csig').onclick=combate;$('osig').onclick=ordena;$('mnuevo').onclick=memory;
+$('bj').onclick=()=>{jug=3-jug;$('bj').textContent=jug===1?'1 jugador':'2 jugadores';iniciado.quien=iniciado.duelo=0;pintaNiv();arranca(modo)};
+$('bs').onclick=()=>{sonido=!sonido;$('bs').textContent='Sonido: '+(sonido?'sí':'no')};
+$('bm').onclick=()=>{const o=document.body.classList.toggle('osc');$('bm').textContent=o?'Modo claro':'Modo oscuro'};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  modo=b.dataset.j;
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('act',x===b));
+  document.querySelectorAll('section').forEach(x=>x.hidden=x.id!==modo);
+  pintaNiv();
+  if(modo==='dex'){if(!$('ftipos').children.length)dexInit();else{pintaCapt();resultados()}}
+  else if(!iniciado[modo])arranca(modo);
+});
+/* Sin internet: guarda las imágenes (unos 20 MB) */
+$('bo').onclick=async()=>{
+  if(!('caches' in window)){$('bo').textContent='No disponible';return}
+  if(!confirm('¿Descargar las imágenes de los 151 (unos 20 MB) para jugar sin internet?'))return;
+  const c=await caches.open('pokejuegos-datos'),b=$('bo');b.disabled=true;
+  let hechas=0,fallos=0;const cola=POKE.flatMap(p=>[ART(p.id),SPR(p.id)]),N=cola.length;
+  const trabajador=async()=>{while(cola.length){const u=cola.shift();
+    try{if(!await c.match(u)){const r=await fetch(u,{mode:'cors'});if(!r.ok)throw 0;await c.put(u,r)}}catch(e){fallos++}
+    b.textContent=`Guardando ${++hechas}/${N}`}};
+  await Promise.all([1,2,3,4,5,6].map(trabajador));
+  b.textContent=fallos?`Faltan ${fallos}, reintenta`:'Listo sin internet ✓';b.disabled=!fallos;
+};
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+pintaNiv();marcador();nueva();
+</script>
+</body>
+</html>
